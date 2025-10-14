@@ -1,0 +1,28 @@
+// src/setup/authService.ts
+import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { IUser } from '../model/UserModel';
+
+function mapFirebaseUser(u: FirebaseAuthTypes.User): IUser {
+  return {
+    uid: u.uid,
+    displayName: u.displayName,
+    email: u.email,
+    photoURL: u.photoURL,
+  };
+}
+
+export async function signInWithCredential(
+  credential: FirebaseAuthTypes.AuthCredential
+): Promise<IUser> {
+  const userCredential = await auth().signInWithCredential(credential);
+  return mapFirebaseUser(userCredential.user);
+}
+
+export async function signOut(): Promise<void> {
+  await auth().signOut();
+}
+
+export function getCurrentUser(): IUser | null {
+  const u = auth().currentUser;
+  return u ? mapFirebaseUser(u) : null;
+}

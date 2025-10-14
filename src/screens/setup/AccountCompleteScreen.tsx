@@ -1,0 +1,72 @@
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useNavigation, CommonActions } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import React, { useEffect } from 'react';
+import { StatusBar, View, Text, StyleSheet } from 'react-native';
+import { BottomTabParamList } from '../../types/navigation';
+import useAccountProgress from '../../hooks/useAccountProgress';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import DesignLoop from '../../Components/common/SvgContainer/DesignLoop';
+import SocialIconButton from '../../Components/common/SocialButtonIcon/SocialButton';
+import styles from '../../Components/styles/AccountSetupStyles/CompleteNicheStyles';
+
+const AccountCompleteScreen = () => {
+  const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
+  const { clearStep } = useAccountProgress();
+
+  useEffect(() => {
+    clearStep();
+  }, []);
+
+  const handleContinue = () => {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Home' }],
+      })
+    );
+  };
+
+  return (
+    <LinearGradient
+      colors={['#9B84DF', '#698CFF', 'rgba(89, 132, 245, 0.96)', '#6F8DE7', '#9F84DA']}
+      locations={[0, 0.1958, 0.4299, 0.7891, 0.9892]}
+      start={{ x: 0.5, y: 0 }}
+      end={{ x: 0.5, y: 1 }}
+      style={styles.container}
+    >
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <LinearGradient
+        colors={['rgba(255,255,255,0)', '#FFFFFF']}
+        locations={[0.3, 1]}
+        style={StyleSheet.absoluteFill}
+
+      />
+
+      <SafeAreaView style={styles.safe}>
+        <DesignLoop />
+
+        <View style={styles.content}>
+          <View style={styles.childcontent}>
+            <Text style={styles.title}>Account Setup Complete!</Text>
+            <Text style={styles.subtitle}>
+              Your account setup is complete! You can now start exploring the Design Loop Community.
+            </Text>
+          </View>
+
+          <View style={styles.buttonGroup}>
+            <SocialIconButton
+              text="Start Exploring"
+              useGradient
+              onPress={handleContinue}
+            />
+          </View>
+
+          <Text style={styles.terms}>Need help?</Text>
+        </View>
+      </SafeAreaView>
+    </LinearGradient>
+  );
+};
+
+export default AccountCompleteScreen;

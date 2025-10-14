@@ -1,3 +1,4 @@
+// src/screens/auth/SignInScreen.tsx
 import React from 'react';
 import { StyleSheet, Text, View, StatusBar, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,56 +8,33 @@ import AppleIcon from '../../Components/common/SvgContainer/AppleIcon';
 import GoogleIcon from '../../Components/common/SvgContainer/GoogleIcon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import auth from '@react-native-firebase/auth';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { AuthStackParamList } from '../../types/navigation'; // update path to your navigation types
+import { useAuth } from '../../context/AuthContext';
+import { signInWithGoogle } from './viewModel/SigninViewModel';
 
-export const _signInWithGoogle = async () => {
-  try {
-    // Configure Google Sign-In
-    GoogleSignin.configure({
-      offlineAccess: false,
-      webClientId: '720690295655-65t7rbhtr8o0b0ud7ha0t3imalu6n7mv.apps.googleusercontent.com', // Replace with your Firebase Web Client ID
-      scopes: ['profile', 'email'],
-    });
-
-    // Ensure Google Play Services are available
-    await GoogleSignin.hasPlayServices();
-
-    // Sign in with Google
-    const signInResult = await GoogleSignin.signIn();
-
-    // Get idToken from signInResult
-    const idToken = signInResult.data?.idToken;
-    if (!idToken) throw new Error('No ID token returned from Google');
-
-    // Create Firebase credential and sign in
-    const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-    const userCredential = await auth().signInWithCredential(googleCredential);
-
-    // Return Firebase user
-    return userCredential.user;
-  } catch (error: any) {
-    console.log('=> Google Sign In Error', error);
-    return null;
-  }
-};
+type NavProp = NativeStackNavigationProp<AuthStackParamList, 'SignIn'>;
 
 export default function SignInScreen() {
- const handleGoogleLogin = async () => {
-  _signInWithGoogle().then(user => {
-    if (user) {
-      console.log('Firebase user =>', user);
-      Alert.alert('Welcome', `Hello ${user.displayName || 'User'}`);
-    } else {
-      console.log('Google Sign-In failed');
-      Alert.alert('Login Failed', 'Unable to sign in with Google.');
-    }
-  });
-};
+  const { setUser } = useAuth();
+  const navigation = useNavigation<NavProp>();
 
+  const handleGoogleLogin = async () => {
+    const res = await signInWithGoogle();
+    if (res.user) {
+      setUser(res.user);
+      console.log('Signed in user =>', res.user);
+      navigation.navigate('PersonalInfo');
+      return;
+    }
+
+    console.log('Google Sign-In failed:', res.error);
+    Alert.alert('Login Failed', res.error || 'Unable to sign in with Google.');
+  };
 
   const handleAppleLogin = () => {
-    console.log('Apple Login clicked');
+    Alert.alert('Not implemented', 'Apple login not implemented yet.');
   };
 
   return (
