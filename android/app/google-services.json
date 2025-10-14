@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "720690295655",
+    "project_id": "designloop-81905",
+    "storage_bucket": "designloop-81905.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720690295655:android:30a0849eadc3510863f5c2",
+        "android_client_info": {
+          "package_name": "com.designloop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "720690295655-0vtshjeer65o27k8igvh650dkc0helcj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.designloop",
+            "certificate_hash": "8597cb845a0be5aaf74a7a20cb49dec377f747eb"
+          }
+        },
+        {
+          "client_id": "720690295655-9li2hn0pir8hsnbf71f60bnkncg85pi4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.designloop",
+            "certificate_hash": "9cc3135cf42ede15e21b3fc3f13714b79deccf5e"
+          }
+        },
+        {
+          "client_id": "720690295655-65t7rbhtr8o0b0ud7ha0t3imalu6n7mv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwtxola5RTYcgWTYUNg-Pei7N0csBdnOQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "720690295655-65t7rbhtr8o0b0ud7ha0t3imalu6n7mv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
