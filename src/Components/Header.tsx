@@ -2,8 +2,11 @@ import React from 'react';
 import { Image, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { styles } from './styles/profile/profile';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const Header = () => {
+    const insets = useSafeAreaInsets();
+
   return (
     <View style={styles.headerWrapper}>
       {/* ===== Top Bar (Absolute) ===== */}

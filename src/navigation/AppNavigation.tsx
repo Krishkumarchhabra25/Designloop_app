@@ -19,6 +19,7 @@ const AppNavigation = () => {
         <ActivityIndicator size="large" />
       </View>
     );
+    
   }
 
   return (

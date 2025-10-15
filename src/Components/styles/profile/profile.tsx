@@ -6,15 +6,14 @@ export const styles = StyleSheet.create({
   // Wrapper ScrollView
   wrapper: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#e00000ff',
     paddingHorizontal: width * 0.04,
-    paddingTop: 20,
+    paddingTop: 45,
   },
 
   // ======= HEADER =======
   topBar: {
     position: 'absolute',
-    top: 40,
     left: 0,
     right: 0,
     flexDirection: 'row',
@@ -78,7 +77,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 94,
+    paddingTop: 50,
     paddingHorizontal: width * 0.04,
   },
 
