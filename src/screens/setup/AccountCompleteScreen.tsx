@@ -9,23 +9,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DesignLoop from '../../Components/common/SvgContainer/DesignLoop';
 import SocialIconButton from '../../Components/common/SocialButtonIcon/SocialButton';
 import styles from '../../Components/styles/AccountSetupStyles/CompleteNicheStyles';
+import { useAuth } from '../../context/AuthContext';
 
 const AccountCompleteScreen = () => {
   const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
   const { clearStep } = useAccountProgress();
+  const { setUser } = useAuth();
 
   useEffect(() => {
     clearStep();
   }, []);
 
-  const handleContinue = () => {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: 'Home' }],
-      })
-    );
-  };
+const handleContinue = () => {
+  setUser({
+    uid: '1', // unique ID
+    displayName: 'Krish Chhabra',
+    email: 'krish@example.com',
+    photoURL: null, // optional
+  });
+};
+
 
   return (
     <LinearGradient

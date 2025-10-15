@@ -2,7 +2,7 @@
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { IUser } from '../model/UserModel';
 
-function mapFirebaseUser(u: FirebaseAuthTypes.User): IUser {
+export  function mapFirebaseUser(u: FirebaseAuthTypes.User): IUser {
   return {
     uid: u.uid,
     displayName: u.displayName,

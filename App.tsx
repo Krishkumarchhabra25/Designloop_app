@@ -4,17 +4,21 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import SplashScreen from './src/screens/splash/SplashScreen';
 import AppNavigation from './src/navigation/AppNavigation';
 import { AuthProvider } from './src/context/AuthContext';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
+ const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowSplash(false);
-    }, 6000);
+    // Configure Google Sign-In once
+    GoogleSignin.configure({
+      webClientId: '720690295655-65t7rbhtr8o0b0ud7ha0t3imalu6n7mv.apps.googleusercontent.com',
+      offlineAccess: true,
+    });
+
+    const timer = setTimeout(() => setShowSplash(false), 2000); // 2s splash
     return () => clearTimeout(timer);
   }, []);
-
   return (
  <SafeAreaProvider>
       <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
