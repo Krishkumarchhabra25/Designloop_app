@@ -6,23 +6,54 @@ import { mapFirebaseUser } from '../screens/auth/auth_setup/authService';
 type AuthContextType = {
   user: IUser | null;
   setUser: (u: IUser | null) => void;
+  loading: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<IUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = auth().onAuthStateChanged(fUser => {
-      if (fUser) setUser(mapFirebaseUser(fUser));
-      else setUser(null);
-    });
-    return unsubscribe;
-  }, []);
+ useEffect(() => {
+  const unsubscribe = auth().onAuthStateChanged(async (firebaseUser) => {
+    if (firebaseUser) {
+      try {
+        // Force refresh the user from Firebase
+        await firebaseUser.reload();
+        const refreshedUser = auth().currentUser;
 
-  return <AuthContext.Provider value={{ user, setUser }}>{children}</AuthContext.Provider>;
+        if (refreshedUser) {
+          console.log("✅ User signed in:", refreshedUser.toJSON());
+          setUser({
+            uid: refreshedUser.uid,
+            displayName: refreshedUser.displayName,
+            email: refreshedUser.email,
+            photoURL: refreshedUser.photoURL,
+          });
+        } else {
+          console.log("🚫 No user found after reload");
+          setUser(null);
+        }
+      } catch (error) {
+        console.log("⚠️ Error reloading user:", error);
+        setUser(null);
+      }
+    } else {
+      console.log("🚫 No user signed in");
+      setUser(null);
+    }
+  });
+
+  return unsubscribe;
+}, []);
+  return (
+    <AuthContext.Provider value={{ user, setUser, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
+
 
 export function useAuth() {
   const ctx = useContext(AuthContext);

@@ -7,7 +7,12 @@ import BottomTabNavigator from './BottomTabNavigator';
 import { useAuth } from '../context/AuthContext';
 
 const AppNavigation = () => {
-  const { user } = useAuth();
+  const { user ,loading  } = useAuth();
+
+  
+  console.log(' AppNavigation - user:', user);
+  console.log(' Loading:', loading);
+
 
   if (user === undefined) {
     return (

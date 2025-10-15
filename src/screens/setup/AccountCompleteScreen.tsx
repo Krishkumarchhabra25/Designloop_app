@@ -21,13 +21,15 @@ const AccountCompleteScreen = () => {
   }, []);
 
 const handleContinue = () => {
-  setUser({
-    uid: '1', // unique ID
-    displayName: 'Krish Chhabra',
-    email: 'krish@example.com',
-    photoURL: null, // optional
-  });
+  clearStep();
+  navigation.dispatch(
+    CommonActions.reset({
+      index: 0,
+      routes: [{ name: 'Home' }], // change this to your main tab name
+    })
+  );
 };
+
 
 
   return (
