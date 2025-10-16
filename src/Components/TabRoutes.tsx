@@ -19,17 +19,20 @@ const TabRoutes = () => {
           tabBarActiveTintColor: '#3478f6',
           tabBarInactiveTintColor: '#999',
           tabBarStyle: {
+              width: 'auto', 
+
             backgroundColor: 'white',
             elevation: 0, // removes shadow on Android
             shadowOpacity: 0, // removes shadow on iOS
             borderBottomWidth: 1,
             borderColor: '#eee',
-            height: Platform.OS === 'ios' ? 48 : 52, // consistent height
+            height: Platform.OS === 'ios' ? 48 : 50, // consistent height
           },
           tabBarLabelStyle: {
+            width:'auto',
             fontWeight: 'bold',
             textTransform: 'none',
-            fontSize: 14,
+            fontSize: 13,
             paddingBottom: Platform.OS === 'android' ? 4 : 0, // fixes alignment on Android
           },
           tabBarIndicatorStyle: {

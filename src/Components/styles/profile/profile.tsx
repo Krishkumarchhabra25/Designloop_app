@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
   // Wrapper ScrollView
   wrapper: {
     flex: 1,
-    backgroundColor: '#e00000ff',
+    backgroundColor: '#fff',
     paddingHorizontal: width * 0.04,
     paddingTop: 45,
   },
