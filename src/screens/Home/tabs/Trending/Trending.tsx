@@ -1,233 +1,76 @@
 import React, { useState, useRef } from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  FlatList,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-  Modal,
-  TextInput,
-} from 'react-native';
+import { SafeAreaView, View, Text, FlatList, Image, ScrollView, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { posts as initialPosts } from '../../../../Components/json/PostJson';
+import LikesSheet from '../../../../Components/LikesSheet';
+// import CommentsSheet from '../../../../Components/CommentsSheet';
+import BottomSheet, { BottomSheetMethods } from '../../../../Components/BottomSheet';
 
 const { width } = Dimensions.get('window');
 
 const Trending = () => {
-  const [posts, setPosts] = useState(initialPosts);
+  const [posts] = useState(initialPosts);
   const [expandedPosts, setExpandedPosts] = useState<string[]>([]);
-
-  // Likes modal
-  const [showLikesModal, setShowLikesModal] = useState(false);
   const [currentUpvotes, setCurrentUpvotes] = useState<any[]>([]);
-
-  const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [currentComments, setCurrentComments] = useState<any[]>([]);
-  const [commentInputText, setCommentInputText] = useState('');
-  const [replyInputText, setReplyInputText] = useState('');
-  const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
 
-  const [replyingToUserName, setReplyingToUserName] = useState<string | null>(null);
+  const likesSheetRef = useRef<BottomSheetMethods>(null);
+  const commentsSheetRef = useRef<BottomSheetMethods>(null);
 
-  const [expandedRepliesMap, setExpandedRepliesMap] = useState<Record<string, boolean>>({});
-
-const replyInputRef = useRef<TextInput | null>(null);
-
-  const toggleExpand = (id: string) => {
-    setExpandedPosts((prev) =>
-      prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
-    );
-  };
-
-  const openLikesModal = (upvotes: any[]) => {
-    setCurrentUpvotes(upvotes || []);
-    setShowLikesModal(true);
-  };
-
-  const openCommentsModal = (comments: any[]) => {
-    const normalized = comments.map((c, idx) => ({
-      id: c.id || `c-${Date.now()}-${idx}`,
-      user: c.user,
-      text: c.text,
-      upvotes: c.upvotes || 0,
-      replies: (c.replies || []).map((r: any, ridx: number) => ({
-        id: r.id || `r-${Date.now()}-${idx}-${ridx}`,
-        user: r.user,
-        text: r.text,
-        upvotes: r.upvotes || 0,
-        replies: r.replies ? r.replies.map((rr: any, rridx: number) => ({
-          id: rr.id || `rr-${Date.now()}-${idx}-${ridx}-${rridx}`,
-          user: rr.user,
-          text: rr.text,
-          upvotes: rr.upvotes || 0,
-        })) : [],
-      })),
-    }));
-
-    setCurrentComments(normalized);
-    setExpandedRepliesMap({});
-    setShowCommentsModal(true);
-  };
-
-  const toggleReplies = (commentId: string) => {
-    setExpandedRepliesMap((prev) => ({ ...prev, [commentId]: !prev[commentId] }));
-  };
-
-  // Add a top-level comment
-  const addComment = () => {
-    if (!commentInputText.trim()) return;
-    const newComment = {
-      id: `c-${Date.now()}`,
-      user: { name: 'You', designation: 'Member', photo: 'https://i.pravatar.cc/150' },
-      text: commentInputText.trim(),
-      upvotes: 0,
-      replies: [],
-    };
-    setCurrentComments((prev) => [newComment, ...prev]);
-    setCommentInputText('');
-  };
-
-  // Add a reply to a comment (supports nested replies up to any level)
-  const addReplyToComment = (commentId: string, text: string) => {
-    if (!text.trim()) return;
-
-    const newReply = {
-      id: `r-${Date.now()}`,
-      user: { name: 'You', designation: 'Member', photo: 'https://i.pravatar.cc/150' },
-      text: text.trim(), // keeping mention text (e.g. "@Alice hi!") as part of reply text
-      upvotes: 0,
-      replies: [],
-    };
-
-    const updated = currentComments.map((c) => {
-      if (c.id === commentId) {
-        return { ...c, replies: [...(c.replies || []), newReply] };
-      }
-
-      // Also search one level deeper for nested replies and append there if an id matches
-      const newReplies = (c.replies || []).map((r: any) => {
-        if (r.id === commentId) {
-          return { ...r, replies: [...(r.replies || []), newReply] };
-        }
-        return r;
-      });
-
-      return { ...c, replies: newReplies };
-    });
-
-    setCurrentComments(updated);
-    setReplyInputText('');
-    setReplyingToCommentId(null);
-    setReplyingToUserName(null);
-    setExpandedRepliesMap((prev) => ({ ...prev, [commentId]: true }));
-  };
-
-  // Close comments modal and optionally update the original posts array with new comments
-  const closeCommentsModal = () => {
-    setShowCommentsModal(false);
-    // If you want to persist comments back to the posts array you can implement that here.
-    // Reset reply state
-    setReplyInputText('');
-    setReplyingToCommentId(null);
-    setReplyingToUserName(null);
-  };
-
- 
-  const startReplying = (targetId: string, targetUserName: string) => {
-    setReplyingToCommentId(targetId);
-    setReplyingToUserName(targetUserName);
-    setReplyInputText(`@${targetUserName} `);
-
-    // Small delay to ensure TextInput is mounted/visible then focus
-    setTimeout(() => {
-      replyInputRef.current?.focus();
-    }, 100);
-  };
+  const toggleExpand = (id: string) =>
+    setExpandedPosts(prev => prev.includes(id) ? prev.filter(pid => pid !== id) : [...prev, id]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f2f2f2' }}>
       <FlatList
-         data={posts.filter((p) => p.tab === 0)}
-  keyExtractor={(item) => item.id}
-  contentContainerStyle={{ paddingTop: 0, paddingBottom: 50 }} // added paddingBottom
-  renderItem={({ item }) => {
-    const isExpanded = expandedPosts.includes(item.id);
+        data={posts.filter(p => p.tab === 0)}
+        keyExtractor={item => item.id}
+        contentContainerStyle={{ paddingBottom: 50 }}
+        renderItem={({ item }) => {
+          const isExpanded = expandedPosts.includes(item.id);
           return (
-            <View style={styles.postContainer}>
+            <View style={{ backgroundColor: '#fff', padding: 12, marginBottom: 8 }}>
               {/* Header */}
-              <View style={styles.header}>
-                <Image
-                  source={{ uri: item.user.profilePhoto }}
-                  style={styles.profilePhoto}
-                />
-                <View style={styles.userInfo}>
-                  <Text style={styles.name}>{item.user.name}</Text>
-                  <Text style={styles.username}>
-                    @{item.user.username} · {item.date}
-                  </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Image source={{ uri: item.user.profilePhoto }} style={{ width: 50, height: 50, borderRadius: 25 }} />
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={{ fontWeight: 'bold', fontSize: 16 }}>{item.user.name}</Text>
+                  <Text style={{ color: 'gray', fontSize: 12 }}>@{item.user.username} · {item.date}</Text>
                 </View>
-                <View style={styles.headerIcons}>
-                  <TouchableOpacity
-                    style={{ marginRight: 10 }}
-                    onPress={() => toggleExpand(item.id)}
-                  >
-                    <Icon name="ellipsis-vertical" size={22} />
-                  </TouchableOpacity>
-                  <TouchableOpacity>
-                    <Icon name="bookmark-outline" size={22} />
-                  </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <TouchableOpacity onPress={() => toggleExpand(item.id)}><Icon name="ellipsis-vertical" size={22} /></TouchableOpacity>
+                  <TouchableOpacity><Icon name="bookmark-outline" size={22} /></TouchableOpacity>
                 </View>
               </View>
 
-              {/* Post Description */}
-              <Text
-                numberOfLines={isExpanded ? undefined : 3}
-                style={styles.postDescription}
-              >
+              {/* Description */}
+              <Text numberOfLines={isExpanded ? undefined : 3} style={{ marginVertical: 10, fontSize: 14, lineHeight: 20 }}>
                 {item.postDescription}
               </Text>
-
               {!isExpanded && item.postDescription.length > 100 && (
-                <TouchableOpacity onPress={() => toggleExpand(item.id)}>
-                  <Text style={{ color: 'blue', marginBottom: 10 }}>More</Text>
-                </TouchableOpacity>
+                <TouchableOpacity onPress={() => toggleExpand(item.id)}><Text style={{ color: 'blue', marginBottom: 10 }}>More</Text></TouchableOpacity>
               )}
 
-              {/* Post Images */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.imageScroll}
-              >
-                {item.images.map((img, index) => (
-                  <Image key={index} source={{ uri: img }} style={styles.postImage} />
+              {/* Images */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+                {item.images.map((img, idx) => (
+                  <Image key={idx} source={{ uri: img }} style={{ width: width - 24, height: 200, borderRadius: 10, marginRight: 10 }} />
                 ))}
               </ScrollView>
 
-              {/* Actions Row */}
-              <View style={styles.actionsRow}>
-                <TouchableOpacity
-                  style={styles.actionButton}
-                  onPress={() => openLikesModal(item.upvotes)}
-                >
-                  <View style={styles.circleIcon}>
-                    <Icon name="arrow-up" size={18} color="#000" />
-                  </View>
-                  <Text style={styles.actionCount}>{item.upvotesCount}</Text>
+              {/* Actions */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', marginRight: 20 }} onPress={() => { setCurrentUpvotes(item.upvotes); likesSheetRef.current?.expand(); }}>
+                  <View style={{ borderWidth: 1, borderColor: '#000', borderRadius: 20, padding: 5, marginRight: 5 }}><Icon name="arrow-up" size={18} /></View>
+                  <Text style={{ marginLeft: 5, fontSize: 14 }}>{item.upvotesCount}</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionButton} onPress={() => openCommentsModal(item.comments)}>
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', marginRight: 20 }} onPress={() => { setCurrentComments(item.comments); commentsSheetRef.current?.expand(); }}>
                   <Icon name="chatbubble-outline" size={22} />
-                  <Text style={styles.actionCount}>{item.commentsCount || (item.comments || []).length}</Text>
+                  <Text style={{ marginLeft: 5, fontSize: 14 }}>{item.commentsCount || (item.comments || []).length}</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionButton}>
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', marginRight: 20 }}>
                   <Icon name="repeat-outline" size={22} />
-                  <Text style={styles.actionCount}>{item.reposts}</Text>
+                  <Text style={{ marginLeft: 5, fontSize: 14 }}>{item.reposts}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -235,179 +78,16 @@ const replyInputRef = useRef<TextInput | null>(null);
         }}
       />
 
-      {/* Likes Bottom Sheet */}
-      <Modal
-        visible={showLikesModal}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setShowLikesModal(false)}
-      >
-        <View style={styles.modalBackground}>
-          <View style={styles.bottomSheet}>
-            <Text style={styles.likesLabel}>Likes</Text>
-            <View style={styles.separator} />
-
-            <ScrollView style={{ width: '100%' }}>
-              {/* Search Box */}
-              <TextInput placeholder="Search" style={styles.searchBox} />
-
-              {/* Upvote Users */}
-              {currentUpvotes.map((user, index) => (
-                <View key={index} style={styles.upvoteUserRow}>
-                  <Image
-                    source={{ uri: `https://i.pravatar.cc/150?img=${index + 10}` }}
-                    style={styles.upvoteUserPhoto}
-                  />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={styles.upvoteUserName}>{user.name}</Text>
-                    <Text style={styles.upvoteUserDesignation}>{user.designation}</Text>
-                  </View>
-                  <TouchableOpacity style={styles.followButton}>
-                    <Text style={{ color: 'white' }}>Follow</Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Comments Bottom Sheet */}
-      <Modal
-        visible={showCommentsModal}
-        animationType="slide"
-        transparent
-        onRequestClose={closeCommentsModal}
-      >
-        <View style={styles.modalBackground}>
-          <View style={styles.bottomSheet}>
-            <View style={styles.dragBar} />
-            <Text style={styles.likesLabel}>Comments</Text>
-            <View style={styles.separator} />
-
-            <FlatList
-              data={currentComments}
-              keyExtractor={(item) => item.id}
-              style={{ width: '100%' }}
-              renderItem={({ item }) => (
-                <View style={styles.commentRow}>
-                  <Image source={{ uri: item.user.photo || 'https://i.pravatar.cc/150' }} style={styles.commentPhoto} />
-                  <View style={styles.commentContent}>
-                    <View style={styles.commentHeaderRow}>
-                      <Text style={styles.commentName}>{item.user.name}</Text>
-                      <Text style={styles.commentTime}> · {item.upvotes} upvotes</Text>
-                    </View>
-
-                    <Text style={styles.commentText}>{item.text}</Text>
-
-                    <View style={styles.commentActionsRow}>
-                      <TouchableOpacity onPress={() => startReplying(item.id, item.user.name)}>
-                        <Text style={styles.replyText}>Reply</Text>
-                      </TouchableOpacity>
-
-                      {item.replies?.length > 0 && (
-                        <TouchableOpacity onPress={() => toggleReplies(item.id)}>
-                          <Text style={[styles.replyText, { marginLeft: 12 }]}>
-                            {expandedRepliesMap[item.id] ? `Hide ${item.replies.length} replies` : `View ${item.replies.length} replies`}
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-
-                    {/* Render replies (one level deep). For deeper nesting, replies can themselves render their replies similarly. */}
-                    {expandedRepliesMap[item.id] && item.replies?.length > 0 && (
-                      <View style={styles.repliesContainerFull}>
-                        {item.replies.map((r: any) => (
-                          <View key={r.id} style={styles.replyRow}>
-                            <Image source={{ uri: r.user.photo || 'https://i.pravatar.cc/150?img=5' }} style={styles.commentPhoto} />
-                            <View style={{ flex: 1, marginLeft: 8 }}>
-                              <Text style={styles.commentName}>{r.user.name}</Text>
-                              <Text style={styles.commentText}>{r.text}</Text>
-
-                              <View style={styles.commentActionsRow}>
-                                <TouchableOpacity onPress={() => startReplying(r.id, r.user.name)}>
-                                  <Text style={styles.replyText}>Reply</Text>
-                                </TouchableOpacity>
-                                {r.replies?.length > 0 && (
-                                  <Text style={{ color: 'gray', marginLeft: 10 }}> · {r.replies.length} more</Text>
-                                )}
-                              </View>
-
-                              {/* If r has nested replies and you want to show them, you can render them here recursively */}
-                              {r.replies?.length > 0 && (
-                                <View style={{ marginLeft: 12, marginTop: 6 }}>
-                                  {r.replies.map((rr: any) => (
-                                    <View key={rr.id} style={styles.nestedReplyRow}>
-                                      <Image source={{ uri: rr.user.photo || 'https://i.pravatar.cc/150?img=8' }} style={styles.commentPhoto} />
-                                      <View style={{ marginLeft: 8 }}>
-                                        <Text style={styles.commentName}>{rr.user.name}</Text>
-                                        <Text style={styles.commentText}>{rr.text}</Text>
-                                      </View>
-                                    </View>
-                                  ))}
-                                </View>
-                              )}
-                            </View>
-                          </View>
-                        ))}
-                      </View>
-                    )}
-                  </View>
-                </View>
-              )}
-            />
-
-            {/* Reply input area */}
-            <View style={styles.commentInputBar}>
-              {/* Show a small pill that indicates who you're replying to, with a cancel button */}
-              {replyingToUserName ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
-                  <Text style={{ color: '#6F8DE7', marginRight: 8 }}>Replying to @{replyingToUserName}</Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setReplyingToCommentId(null);
-                      setReplyingToUserName(null);
-                      setReplyInputText('');
-                    }}
-                  >
-                    <Icon name="close-circle" size={20} />
-                  </TouchableOpacity>
-                </View>
-              ) : null}
-
-              <TextInput
-               ref={(ref) => void (replyInputRef.current = ref)}
-
-                placeholder={replyingToCommentId ? `Reply to @${replyingToUserName}` : 'Write a comment...'}
-                style={styles.commentInput}
-                value={replyingToCommentId ? replyInputText : commentInputText}
-                onChangeText={(t) => replyingToCommentId ? setReplyInputText(t) : setCommentInputText(t)}
-              />
-              <TouchableOpacity
-                onPress={() => {
-                  if (replyingToCommentId) {
-                    addReplyToComment(replyingToCommentId, replyInputText);
-                  } else {
-                    addComment();
-                  }
-                }}
-              >
-                <Icon name="arrow-up-circle" size={30} color="#6F8DE7" />
-              </TouchableOpacity>
-            </View>
-
-            {/* Small close button */}
-            <TouchableOpacity style={{ position: 'absolute', top: 12, right: 18 }} onPress={closeCommentsModal}>
-              <Icon name="close" size={26} />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <LikesSheet ref={likesSheetRef} data={currentUpvotes} />
+      {/* <CommentsSheet ref={commentsSheetRef} comments={currentComments} onAddComment={() => {}} onAddReply={() => {}} /> */}
     </SafeAreaView>
   );
 };
 
 export default Trending;
+
+// styles remain unchanged
+
 
 // ... styles (unchanged) ...
 const styles = StyleSheet.create({

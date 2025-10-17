@@ -1,14 +1,21 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { styles } from './styles/profile/profile';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { styles } from './styles/profile/profile';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ProfileStackParamList } from '../types/navigation';
 
-const Header = () => {
-    const insets = useSafeAreaInsets();
+// Type navigation prop for Header
+type HeaderNavigationProp = NativeStackNavigationProp<ProfileStackParamList>;
+
+const Header: React.FC = () => {
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<HeaderNavigationProp>();
 
   return (
-    <View style={styles.headerWrapper}>
+    <View style={[styles.headerWrapper, { paddingTop: insets.top }]}>
       {/* ===== Top Bar (Absolute) ===== */}
       <View style={styles.topBar}>
         {/* Left: Username */}
@@ -30,25 +37,31 @@ const Header = () => {
         </View>
       </View>
 
-      {/* ✅ Profile Info Section */}
+      {/* Profile Info Section */}
       <View style={styles.profileRowWrapper}>
         <View style={styles.profileRow}>
           <Image
-            source={require('../assets/Images/defaultprofile.png')} // <-- use relative path
+            source={require('../assets/Images/defaultprofile.png')}
             style={styles.avatar}
           />
           <View style={{ marginLeft: 10 }}>
             <Text style={styles.name}>Sarthak Ranjan Hota</Text>
-            <Text style={styles.subtitle}>UI/UX Designer | CEO Of Design Spark Studio</Text>
+            <Text style={styles.subtitle}>
+              UI/UX Designer | CEO Of Design Spark Studio
+            </Text>
           </View>
         </View>
 
-        {/* 🖉 Edit icon */}
-        <TouchableOpacity style={styles.editBtn}>
+        {/* Edit icon */}
+        <TouchableOpacity
+          style={styles.editBtn}
+          onPress={() => navigation.navigate('EditProfile')}
+        >
           <Ionicons name="create-outline" size={20} color="#000" />
         </TouchableOpacity>
       </View>
 
+      {/* Location & Joined */}
       <View style={styles.placeContainer}>
         <View style={styles.placeItem}>
           <Ionicons name="location-outline" size={18} color="#777" />

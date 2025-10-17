@@ -69,17 +69,16 @@ export const styles = StyleSheet.create({
     padding: 4,
   },
 
-  headerWrapper: {
-    marginBottom: 16,
-  },
-
-  profileRowWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 50,
-    paddingHorizontal: width * 0.04,
-  },
+headerWrapper: {
+  marginBottom: 8,          // reduce unnecessary space below header
+},
+profileRowWrapper: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  paddingTop: 8,             // minimal gap from top / status bar
+  paddingHorizontal: width * 0.04,
+},
 
   profileRow: {
     flexDirection: 'row',

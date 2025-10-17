@@ -1,4 +1,3 @@
-// src/components/common/FormInput.tsx';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   TextInput as RNTextInput,
@@ -69,13 +68,18 @@ const FormInput = forwardRef<RNTextInput, FormInputProps>(
             ]}
             value={internalValue}
             onChangeText={handleTextChange}
+            placeholderTextColor="#737373"
             accessibilityLabel={typeof label === 'string' ? label : testID}
             testID={testID}
             {...props}
           />
 
           {showClear && (
-            <TouchableOpacity onPress={handleClear} style={styles.clearBtn} accessibilityRole="button" accessibilityLabel="Clear input">
+            <TouchableOpacity
+              onPress={handleClear}
+              style={styles.clearBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Clear input">
               <CancelIcon />
             </TouchableOpacity>
           )}
@@ -93,22 +97,39 @@ export default FormInput;
 
 const styles = StyleSheet.create({
   container: { marginBottom: 16 },
+
   labelContainer: { marginBottom: 6 },
   label: { fontSize: 14, color: '#000' },
+
   inputWrapper: { position: 'relative', justifyContent: 'center' },
+
+  /** 🔹 Updated unified input styling */
   input: {
     height: 52,
     paddingHorizontal: 14,
     paddingRight: 40,
-    fontSize: 16,
     borderRadius: 8,
     backgroundColor: '#F5F5F5',
-    color: '#111',
+    fontFamily: 'Graphik Trial',
+    fontSize: 16,
+    fontWeight: '400',
+    lineHeight: 20,
+    color: '#000', // ✅ visible text
   },
+
   inputWithLeftIcon: { paddingLeft: 40 },
   inputDefault: { borderWidth: 1, borderColor: '#6F8DE7' },
   inputError: { borderWidth: 1, borderColor: '#ff4d4d' },
-  leftIconContainer: { position: 'absolute', left: 10, top: 0, bottom: 0, justifyContent: 'center' },
+
+  leftIconContainer: {
+    position: 'absolute',
+    left: 10,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+  },
+
   clearBtn: { position: 'absolute', right: 10, top: 14 },
+
   error: { color: '#ff4d4d', fontSize: 12, marginTop: 4 },
 });

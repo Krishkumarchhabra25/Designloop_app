@@ -5,6 +5,7 @@ import { TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons'; // <-- changed import
 import { ProfileStackParamList } from '../types/navigation';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
+import EditProfileScreen from '../screens/Profile/EditProfileScreen';
 
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
@@ -39,52 +40,53 @@ const ProfileNavigator = () => {
         options={{ headerShown: false }}
       />
 
-      {/* <Stack.Screen
-        name="EditProfile"
-        component={EditProfileScreen}
-        options={({ navigation }) => ({
-          headerTitle: 'Edit Profile',
-          ...commonOptions(navigation),
-        })}
-      />
+<Stack.Screen
+  name="EditProfile"
+  component={EditProfileScreen}
+  options={{
+    headerShown: false,
+  }}
+/>
 
-      <Stack.Screen
+
+
+      {/* <Stack.Screen
         name="AddExperince"
         component={AddExperience}
         options={({ navigation }) => ({
           headerTitle: 'Add Experience',
           ...commonOptions(navigation),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="EditExperince"
         component={EditExperience}
         options={({ navigation }) => ({
           headerTitle: 'Edit Experience',
           ...commonOptions(navigation),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="AddEducation"
         component={AddEducation}
         options={({ navigation }) => ({
           headerTitle: 'Add Education',
           ...commonOptions(navigation),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="EditEducation"
         component={EditEducation}
         options={({ navigation }) => ({
           headerTitle: 'Edit Education',
           ...commonOptions(navigation),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="FollowersFollowing"
         component={FollowersFollowingTabs}
         options={({ navigation, route }) => ({
@@ -98,25 +100,25 @@ const ProfileNavigator = () => {
             </TouchableOpacity>
           ),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="AddProjects"
         component={AddProjects}
         options={({ navigation }) => ({
           headerTitle: 'Add Projects',
           ...commonOptions(navigation),
         })}
-      />
+      /> */}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="EditProjects"
         component={EditProjects}
         options={({ navigation }) => ({
           headerTitle: 'Edit Projects',
           ...commonOptions(navigation),
         })}
-      /> */}
+      />  */}
     </Stack.Navigator>
   );
 };

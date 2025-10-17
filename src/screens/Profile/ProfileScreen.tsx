@@ -9,17 +9,18 @@ const ProfileScreen = () => {
   return (
     
     <View style={styles.wrapper}>
-            <StatusBar
-              barStyle="dark-content"
-              translucent
-              backgroundColor="transparent"
-            />
-      <Header />
-      <Stats />
-      <View style={{ flex: 1 }}>
-        <TabRoutes />
-      </View>
-    </View>
+       <StatusBar
+  barStyle="dark-content"
+  translucent
+  backgroundColor="transparent"
+/>
+<View style={{ flex: 1, backgroundColor: '#fff' }}>
+  <Header />
+  <Stats />
+  <TabRoutes />
+</View>
+</View>
+
   );
 };
 
