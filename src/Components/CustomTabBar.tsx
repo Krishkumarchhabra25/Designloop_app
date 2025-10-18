@@ -35,8 +35,6 @@ const CustomTabBar: React.FC<Props> = ({
   const getButtonStyle = (index: number) => [
     styles.iconButton,
     focusedIndex === index && { backgroundColor: activeColor },
-
-  
   ];
 
   return (
@@ -118,11 +116,19 @@ const CustomTabBar: React.FC<Props> = ({
             pressed ? { opacity: 0.85 } : null,
           ]}
         >
-          <View style={[styles.centerSquare, { borderColor: activeColor }]}>
+          <View 
+            style={[
+              styles.centerSquare, 
+              { 
+                backgroundColor: focusedIndex === 2 ? activeColor : '#fff',
+                borderColor: focusedIndex === 2 ? '#6F8DE7' : '#6F8DE7',
+              }
+            ]}
+          >
             <Icon
               name="add"
               size={26}
-              color={activeColor}
+              color={focusedIndex === 2 ? '#6F8DE7' : '#6F8DE7'}
             />
           </View>
         </Pressable>
@@ -178,13 +184,23 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     position: 'absolute',
-    bottom: BAR_HEIGHT - 44,
+    bottom: BAR_HEIGHT - 48,
     alignSelf: 'center',
     alignItems: 'center',
     zIndex: 60,
   },
   centerButton: {
     zIndex: 70,
+    // Add shadow to make it pop
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+      },
+      android: { elevation: 4 },
+    }),
   },
   centerSquare: {
     width: 40,

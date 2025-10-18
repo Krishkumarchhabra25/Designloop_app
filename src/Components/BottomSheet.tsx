@@ -7,6 +7,8 @@ import {
   PanResponder,
   Animated as RNAnimated,
   TouchableWithoutFeedback,
+  ScrollView,
+  Keyboard,
 } from 'react-native';
 
 export interface BottomSheetMethods {
@@ -14,61 +16,141 @@ export interface BottomSheetMethods {
   collapse: () => void;
 }
 
-interface BottomSheetProps {
+export interface BottomSheetProps {
   children: React.ReactNode;
-  snapTo?: string | number; // e.g., '50%' or px value
+  snapPoints?: string[]; // e.g., ['25%', '50%', '90%']
   backgroundColor?: string;
   backDropColor?: string;
+  enablePanDownToClose?: boolean;
+  showDragHandle?: boolean;
+  enableScroll?: boolean; // New prop to control internal scrolling
 }
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const BottomSheet = forwardRef<BottomSheetMethods, BottomSheetProps>(
-  ({ children, snapTo = '50%', backgroundColor = '#fff', backDropColor = 'rgba(0,0,0,0.5)' }, ref) => {
+  (
+    {
+      children,
+      snapPoints = ['50%', '90%'],
+      backgroundColor = '#fff',
+      backDropColor = 'rgba(0,0,0,0.5)',
+      enablePanDownToClose = true,
+      showDragHandle = true,
+    },
+    ref
+  ) => {
     const translateY = useRef(new RNAnimated.Value(SCREEN_HEIGHT)).current;
     const [visible, setVisible] = useState(false);
+    const [currentSnapIndex, setCurrentSnapIndex] = useState(0);
+    const scrollViewRef = useRef<ScrollView>(null);
+    const [scrollEnabled, setScrollEnabled] = useState(true);
 
-    const snapPoint = typeof snapTo === 'string' && snapTo.includes('%')
-      ? SCREEN_HEIGHT * (1 - parseInt(snapTo) / 100)
-      : typeof snapTo === 'number'
-      ? SCREEN_HEIGHT - snapTo
-      : SCREEN_HEIGHT / 2;
+    // Convert snap points to pixel values
+    const snapPointsPixels = snapPoints.map((point) => {
+      if (typeof point === 'string' && point.includes('%')) {
+        return SCREEN_HEIGHT * (1 - parseInt(point) / 100);
+      }
+      return SCREEN_HEIGHT - (typeof point === 'number' ? point : 0);
+    });
 
     useImperativeHandle(ref, () => ({
       expand: () => {
         setVisible(true);
-        RNAnimated.spring(translateY, {
-          toValue: snapPoint,
-          useNativeDriver: true,
-        }).start();
+        setCurrentSnapIndex(0);
+        // Small delay to ensure visibility is set before animation
+        setTimeout(() => {
+          RNAnimated.spring(translateY, {
+            toValue: snapPointsPixels[0],
+            useNativeDriver: true,
+            bounciness: 8,
+          }).start();
+        }, 50);
       },
       collapse: () => {
-        RNAnimated.spring(translateY, {
+        Keyboard.dismiss();
+        RNAnimated.timing(translateY, {
           toValue: SCREEN_HEIGHT,
+          duration: 250,
           useNativeDriver: true,
-        }).start(() => setVisible(false));
+        }).start(() => {
+          setVisible(false);
+          setCurrentSnapIndex(0);
+        });
       },
     }));
 
     const panResponder = useRef(
       PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, gestureState) => {
+          // Only allow dragging from the top handle area or when scrolled to top
+          const isDraggingDown = gestureState.dy > 5;
+          const isDraggingUp = gestureState.dy < -5;
+          
+          return Math.abs(gestureState.dy) > 5;
+        },
+        onPanResponderGrant: () => {
+          setScrollEnabled(false);
+        },
         onPanResponderMove: (_, gestureState) => {
-          if (gestureState.dy > 0) {
-            translateY.setValue(snapPoint + gestureState.dy);
+          const currentSnap = snapPointsPixels[currentSnapIndex];
+          const newY = currentSnap + gestureState.dy;
+
+          // Only allow dragging within bounds
+          if (newY >= snapPointsPixels[snapPointsPixels.length - 1] && newY <= SCREEN_HEIGHT) {
+            translateY.setValue(newY);
           }
         },
         onPanResponderRelease: (_, gestureState) => {
-          if (gestureState.dy > 100) {
+          setScrollEnabled(true);
+          const currentSnap = snapPointsPixels[currentSnapIndex];
+
+          // Determine which snap point to go to
+          if (gestureState.dy > 50) {
+            // Dragging down
+            if (enablePanDownToClose && currentSnapIndex === snapPointsPixels.length - 1) {
+              // Close if at the last snap point
+              RNAnimated.timing(translateY, {
+                toValue: SCREEN_HEIGHT,
+                duration: 250,
+                useNativeDriver: true,
+              }).start(() => {
+                setVisible(false);
+                setCurrentSnapIndex(0);
+              });
+            } else if (currentSnapIndex < snapPointsPixels.length - 1) {
+              // Go to next snap point
+              const nextIndex = currentSnapIndex + 1;
+              setCurrentSnapIndex(nextIndex);
+              RNAnimated.spring(translateY, {
+                toValue: snapPointsPixels[nextIndex],
+                useNativeDriver: true,
+                bounciness: 8,
+              }).start();
+            } else {
+              // Bounce back
+              RNAnimated.spring(translateY, {
+                toValue: currentSnap,
+                useNativeDriver: true,
+                bounciness: 8,
+              }).start();
+            }
+          } else if (gestureState.dy < -50 && currentSnapIndex > 0) {
+            // Dragging up - go to previous snap point
+            const prevIndex = currentSnapIndex - 1;
+            setCurrentSnapIndex(prevIndex);
             RNAnimated.spring(translateY, {
-              toValue: SCREEN_HEIGHT,
+              toValue: snapPointsPixels[prevIndex],
               useNativeDriver: true,
-            }).start(() => setVisible(false));
+              bounciness: 8,
+            }).start();
           } else {
+            // Bounce back to current snap
             RNAnimated.spring(translateY, {
-              toValue: snapPoint,
+              toValue: currentSnap,
               useNativeDriver: true,
+              bounciness: 8,
             }).start();
           }
         },
@@ -81,9 +163,24 @@ const BottomSheet = forwardRef<BottomSheetMethods, BottomSheetProps>(
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         {/* Backdrop */}
         <TouchableWithoutFeedback
-          onPress={() => ref && (ref as any).current?.collapse()}
+          onPress={() => {
+            if (ref && typeof ref !== 'function') {
+              ref.current?.collapse();
+            }
+          }}
         >
-          <View style={[styles.backdrop, { backgroundColor: backDropColor }]} />
+          <RNAnimated.View
+            style={[
+              styles.backdrop,
+              {
+                backgroundColor: backDropColor,
+                opacity: translateY.interpolate({
+                  inputRange: [snapPointsPixels[0], SCREEN_HEIGHT],
+                  outputRange: [1, 0],
+                }),
+              },
+            ]}
+          />
         </TouchableWithoutFeedback>
 
         {/* Sheet */}
@@ -93,11 +190,27 @@ const BottomSheet = forwardRef<BottomSheetMethods, BottomSheetProps>(
             {
               backgroundColor,
               transform: [{ translateY }],
+              maxHeight: SCREEN_HEIGHT * 0.95,
             },
           ]}
-          {...panResponder.panHandlers}
         >
-          {children}
+          {/* Drag Handle */}
+          <View style={styles.handleContainer} {...panResponder.panHandlers}>
+            {showDragHandle && <View style={styles.dragHandle} />}
+          </View>
+
+          {/* Content */}
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={true}
+            scrollEnabled={scrollEnabled}
+            bounces={true}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
         </RNAnimated.View>
       </View>
     );
@@ -113,10 +226,37 @@ const styles = StyleSheet.create({
   sheet: {
     position: 'absolute',
     bottom: 0,
+    left: 0,
+    right: 0,
     width: '100%',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    maxHeight: SCREEN_HEIGHT,
-    padding: 16,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  handleContainer: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  dragHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: '#D1D5DB',
+    borderRadius: 2,
+  },
+  scrollView: {
+    flex: 1,
+    width: '100%',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
   },
 });

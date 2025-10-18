@@ -78,7 +78,12 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, color: '#000', fontWeight: '700' },
   subtitle: { fontSize: 16, color: '#000', marginTop: 5 },
   prompt: { color: '#000', fontSize: 16, marginBottom: 20 },
-  buttonGroup: { width: '85%', marginTop: 10 },
+  buttonGroup: {
+  width: '85%',
+  marginTop: 10,
+  gap: 15,
+},
+
   terms: { color: '#000', fontSize: 12, textAlign: 'center', marginTop: 30, width: '80%' },
   link: { color: '#3A63F3', fontWeight: '500' },
 });

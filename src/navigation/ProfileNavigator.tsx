@@ -6,6 +6,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons'; // <-- changed import
 import { ProfileStackParamList } from '../types/navigation';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import EditProfileScreen from '../screens/Profile/EditProfileScreen';
+import FollowersFollowingTabs from '../Components/FollowersFollowingTabRoute';
+import AddEducation from '../screens/Profile/tabs/AboutScreen/AddEducation';
+import EditEducation from '../screens/Profile/tabs/AboutScreen/EditEducation';
+import AddExperience from '../screens/Profile/tabs/AboutScreen/AddExperience';
+import EditExperience from '../screens/Profile/tabs/AboutScreen/EditExperience';
+import AddProjects from '../screens/Profile/tabs/AboutScreen/AddProjects';
+import EditProjects from '../screens/Profile/tabs/AboutScreen/EditProject';
 
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
@@ -50,43 +57,39 @@ const ProfileNavigator = () => {
 
 
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="AddExperince"
         component={AddExperience}
-        options={({ navigation }) => ({
-          headerTitle: 'Add Experience',
-          ...commonOptions(navigation),
-        })}
-      /> */}
+     options={{
+    headerShown: false,
+  }}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="EditExperince"
         component={EditExperience}
-        options={({ navigation }) => ({
-          headerTitle: 'Edit Experience',
-          ...commonOptions(navigation),
-        })}
-      /> */}
+      options={{
+    headerShown: false,
+  }}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="AddEducation"
         component={AddEducation}
-        options={({ navigation }) => ({
-          headerTitle: 'Add Education',
-          ...commonOptions(navigation),
-        })}
-      /> */}
+          options={{
+    headerShown: false,
+  }}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="EditEducation"
         component={EditEducation}
-        options={({ navigation }) => ({
-          headerTitle: 'Edit Education',
-          ...commonOptions(navigation),
-        })}
-      /> */}
+       options={{
+    headerShown: false,
+  }}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="FollowersFollowing"
         component={FollowersFollowingTabs}
         options={({ navigation, route }) => ({
@@ -100,25 +103,23 @@ const ProfileNavigator = () => {
             </TouchableOpacity>
           ),
         })}
-      /> */}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="AddProjects"
         component={AddProjects}
-        options={({ navigation }) => ({
-          headerTitle: 'Add Projects',
-          ...commonOptions(navigation),
-        })}
-      /> */}
+          options={{
+    headerShown: false,
+  }}
+      />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name="EditProjects"
         component={EditProjects}
-        options={({ navigation }) => ({
-          headerTitle: 'Edit Projects',
-          ...commonOptions(navigation),
-        })}
-      />  */}
+      options={{
+    headerShown: false,
+  }}
+      /> 
     </Stack.Navigator>
   );
 };
