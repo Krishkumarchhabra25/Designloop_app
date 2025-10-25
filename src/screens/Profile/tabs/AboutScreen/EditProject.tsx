@@ -16,7 +16,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import CheckBox, { CheckBoxBase } from '@react-native-community/checkbox';
 import { Calendar } from 'lucide-react-native';
-import DocumentPicker from 'react-native-document-picker';
+// import DocumentPicker from 'react-native-document-picker';
 import { launchImageLibrary, Asset } from 'react-native-image-picker';
 import * as yup from 'yup';
 import styles from '../../../../Components/styles/profile/AboutStyles/AddProjectsStyles';
@@ -70,20 +70,20 @@ const onPickImage = async () => {
 
 
   // Document picker
-  const onPickFile = async () => {
-    try {
-      const res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.doc, DocumentPicker.types.docx],
-      });
-      setFileName(res.name);
-    } catch (err: any) {
-      if (DocumentPicker.isCancel(err)) {
-        // user canceled
-      } else {
-        console.warn(err);
-      }
-    }
-  };
+  // const onPickFile = async () => {
+  //   try {
+  //     const res = await DocumentPicker.pickSingle({
+  //       type: [DocumentPicker.types.pdf, DocumentPicker.types.doc, DocumentPicker.types.docx],
+  //     });
+  //     setFileName(res.name);
+  //   } catch (err: any) {
+  //     if (DocumentPicker.isCancel(err)) {
+  //       // user canceled
+  //     } else {
+  //       console.warn(err);
+  //     }
+  //   }
+  // };
 
   const onSubmit = (data: any) => {
     console.log({ ...data, currentlyWorking, image, fileName });
@@ -272,7 +272,7 @@ const onPickImage = async () => {
                 </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity style={styles.fileAttachButton} onPress={onPickFile}>
+              <TouchableOpacity style={styles.fileAttachButton} >
                 <Ionicons name="add" size={20} color="#4F46E5" />
                 <Text style={styles.fileAttachText}>Attach File</Text>
               </TouchableOpacity>

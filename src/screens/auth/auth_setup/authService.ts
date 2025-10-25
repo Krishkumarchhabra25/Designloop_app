@@ -1,14 +1,14 @@
 // src/setup/authService.ts
-import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { IUser } from '../model/UserModel';
+import auth, { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import { IUser } from "../model/UserModel";
 
-export  function mapFirebaseUser(u: FirebaseAuthTypes.User): IUser {
+export function mapFirebaseUser(u: FirebaseAuthTypes.User): IUser {
   return {
     uid: u.uid,
-    displayName: u.displayName,
-    email: u.email,
-    photoURL: u.photoURL,
-  };
+    name: u.displayName ?? null,
+    email: u.email ?? null,
+    profilePhoto: u.photoURL ?? null,
+  } as IUser;
 }
 
 export async function signInWithCredential(

@@ -6,6 +6,11 @@ import AppNavigation from './src/navigation/AppNavigation';
 import { AuthProvider } from './src/context/AuthContext';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
+import { Provider as ReduxProvider } from "react-redux";
+import {  QueryClientProvider } from "@tanstack/react-query";
+import { store } from './src/store';
+import { queryClient } from './src/queryClient';
+
 export default function App() {
  const [showSplash, setShowSplash] = useState(true);
 
@@ -20,14 +25,22 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
   return (
- <SafeAreaProvider>
-      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
-      <AuthProvider>
-        <View style={styles.container}>
-          {showSplash ? <SplashScreen /> : <AppNavigation />}
-        </View>
-      </AuthProvider>
-    </SafeAreaProvider>
+<ReduxProvider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider>
+          <StatusBar
+            translucent
+            backgroundColor="transparent"
+            barStyle="light-content"
+          />
+          <AuthProvider>
+            <View style={styles.container}>
+              {showSplash ? <SplashScreen /> : <AppNavigation />}
+            </View>
+          </AuthProvider>
+        </SafeAreaProvider>
+      </QueryClientProvider>
+    </ReduxProvider>
   );
 }
 

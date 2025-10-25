@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { IUser } from '../screens/auth/model/UserModel';
-import auth from '@react-native-firebase/auth';
-import { mapFirebaseUser } from '../screens/auth/auth_setup/authService';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import auth from "@react-native-firebase/auth";
+import { IUser } from "../screens/auth/model/UserModel";
 
 type AuthContextType = {
   user: IUser | null;
@@ -15,38 +14,46 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<IUser | null>(null);
   const [loading, setLoading] = useState(true);
 
- useEffect(() => {
-  const unsubscribe = auth().onAuthStateChanged(async (firebaseUser) => {
-    if (firebaseUser) {
+  useEffect(() => {
+    const unsubscribe = auth().onAuthStateChanged(async (firebaseUser) => {
       try {
-        // Force refresh the user from Firebase
-        await firebaseUser.reload();
-        const refreshedUser = auth().currentUser;
+        if (firebaseUser) {
+          await firebaseUser.reload();
+          const refreshedUser = auth().currentUser;
 
-        if (refreshedUser) {
-          console.log("✅ User signed in:", refreshedUser.toJSON());
-          setUser({
-            uid: refreshedUser.uid,
-            displayName: refreshedUser.displayName,
-            email: refreshedUser.email,
-            photoURL: refreshedUser.photoURL,
-          });
+          if (refreshedUser) {
+            console.log("✅ Firebase User signed in:", refreshedUser.toJSON());
+
+      
+            const mappedUser: IUser = {
+              uid: refreshedUser.uid,
+              name: refreshedUser.displayName,
+              email: refreshedUser.email,
+              profilePhoto: refreshedUser.photoURL,
+              provider: "google",
+              firebaseUid: refreshedUser.uid,
+            };
+
+            setUser(mappedUser);
+          } else {
+            console.log("🚫 No refreshed user found after reload");
+            setUser(null);
+          }
         } else {
-          console.log("🚫 No user found after reload");
+          console.log("🚫 No Firebase user signed in");
           setUser(null);
         }
       } catch (error) {
-        console.log("⚠️ Error reloading user:", error);
+        console.log("⚠️ Error during user reload:", error);
         setUser(null);
+      } finally {
+        setLoading(false);
       }
-    } else {
-      console.log("🚫 No user signed in");
-      setUser(null);
-    }
-  });
+    });
 
-  return unsubscribe;
-}, []);
+    return unsubscribe;
+  }, []);
+
   return (
     <AuthContext.Provider value={{ user, setUser, loading }}>
       {children}
@@ -54,9 +61,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-
-export function useAuth() {
+export const useAuth = () => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
   return ctx;
-}
+};
