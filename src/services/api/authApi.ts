@@ -13,7 +13,7 @@ export async function Login(idToken: string, provider: string): Promise<{ user: 
     if (!data) {
       throw new Error("Invalid response from server");
     }
-
+    
     await AsyncStorage.setItem("token", data.token);
 
     const user: IUser = mapBackendUserToIUser(data.User);
