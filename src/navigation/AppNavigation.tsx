@@ -1,31 +1,33 @@
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContext';
 import AuthNavigator from './AuthNavigator';
 import BottomTabNavigator from './BottomTabNavigator';
-import { useAuth } from '../context/AuthContext';
 
 const AppNavigation = () => {
-  const { user ,loading  } = useAuth();
+  const { user, loading } = useAuth();
 
-  
-  console.log(' AppNavigation - user:', user);
-  console.log(' Loading:', loading);
+  console.log('🧭 AppNavigation: user exists:', !!user);
+  console.log('🧭 AppNavigation: accountSetupStep:', user?.accountSetupStep);
+  console.log('🧭 AppNavigation: loading:', loading);
 
-
-  if (user === undefined) {
+  // Show loader while checking initial auth state
+  if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+        <ActivityIndicator size="large" color="#3A63F3" />
       </View>
     );
-    
   }
 
+  // Show Home only if setup is complete (step === 3)
+  const isFullySetup = user?.accountSetupStep === 3;
+
   return (
-<NavigationContainer>
-  {user ? <BottomTabNavigator /> : <AuthNavigator />}
-</NavigationContainer>
+    <NavigationContainer>
+      {isFullySetup ? <BottomTabNavigator /> : <AuthNavigator />}
+    </NavigationContainer>
   );
 };
 

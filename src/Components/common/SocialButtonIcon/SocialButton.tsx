@@ -1,3 +1,4 @@
+// SocialButton.tsx
 import React from 'react';
 import {
   GestureResponderEvent,
@@ -5,31 +6,51 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 interface SocialIconButtonProps {
   icon?: React.ReactNode;
-  text: string;
+  text?: string;              // made optional
   onPress?: (event: GestureResponderEvent) => void;
   useGradient?: boolean;
+  disabled?: boolean;
+  loading?: boolean;          // new prop for loading state
 }
 
 const SocialIconButton: React.FC<SocialIconButtonProps> = ({
   icon,
-  text,
+  text = '',                 // default fallback
   onPress,
   useGradient = false,
+  disabled = false,
+  loading = false,
 }) => {
   const ButtonContent = () => (
     <View style={styles.inner}>
       {icon}
-      <Text style={[styles.text, useGradient && styles.whiteText]}>{text}</Text>
+      {loading ? (
+        <ActivityIndicator />
+      ) : (
+        <Text
+          style={[styles.text, useGradient && styles.whiteText]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {text}
+        </Text>
+      )}
     </View>
   );
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={styles.wrapper}>
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={styles.wrapper}
+      disabled={disabled || loading}
+    >
       {useGradient ? (
         <LinearGradient
           colors={[

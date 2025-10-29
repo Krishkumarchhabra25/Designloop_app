@@ -26,5 +26,7 @@ export function mapBackendUserToIUser(bu: UserModel): IUser {
     followingCount: bu.followingCount ?? 0,
     createdAt: bu.createdAt ?? undefined,
     updatedAt: bu.updatedAt ?? undefined,
+    accountSetupStep: bu.accountSetupStep ?? 0,
+    isAccountSetupComplete: bu.isAccountSetupComplete ?? false,
   };
 }

@@ -25,6 +25,8 @@ export interface UserModel {
   followingCount?: number;
   createdAt?: string;
   updatedAt?: string;
+    accountSetupStep?: number;
+  isAccountSetupComplete?: boolean;
 }
 
 export interface UserAuthResponse {
@@ -33,6 +35,7 @@ export interface UserAuthResponse {
   data: {
     User: UserModel;
     token: string;
+    isNewUser:boolean
   };
 }
 
@@ -59,4 +62,6 @@ export interface IUser {
   followingCount?: number;
   createdAt?: string | Date;
   updatedAt?: string | Date;
+    accountSetupStep?: number;
+  isAccountSetupComplete?: boolean;
 }

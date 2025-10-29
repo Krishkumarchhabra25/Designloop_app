@@ -11,19 +11,17 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 20,
-    paddingTop: 60,
-    paddingBottom: 20,
   },
   heading: {
     fontSize: 22,
     fontWeight: '600',
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   subheading: {
     textAlign: 'center',
     color: '#666',
-    marginBottom: 24,
+    marginBottom: 10,
   },
   progressWrapper: {
     marginBottom: 24,
@@ -144,7 +142,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   fixedButtonContainer: {
-    paddingVertical: 40, // moved button slightly up
+    paddingVertical: 20, // moved button slightly up
     paddingHorizontal: 20,
 
   },

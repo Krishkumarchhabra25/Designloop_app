@@ -97,3 +97,4 @@ aws-credentials.json
 
 # Miscellaneous
 Thumbs.db
+.env

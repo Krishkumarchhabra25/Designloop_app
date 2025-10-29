@@ -2,7 +2,7 @@ import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import React, { useEffect } from 'react';
-import { StatusBar, View, Text, StyleSheet } from 'react-native';
+import { StatusBar, View, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { BottomTabParamList } from '../../types/navigation';
 import useAccountProgress from '../../hooks/useAccountProgress';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,25 +10,38 @@ import DesignLoop from '../../Components/common/SvgContainer/DesignLoop';
 import SocialIconButton from '../../Components/common/SocialButtonIcon/SocialButton';
 import styles from '../../Components/styles/AccountSetupStyles/CompleteNicheStyles';
 import { useAuth } from '../../context/AuthContext';
+import { useAccountCompleteViewModel } from './viewmodels/AccountCompleteViewModel';
+import { useAppDispatch } from '../../hooks/hooks';
+import { updateAccountSetupStep } from '../../store/userSlice';
 
 const AccountCompleteScreen = () => {
   const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
   const { clearStep } = useAccountProgress();
-  const { setUser } = useAuth();
+    const { completeSetup, isCompleting, completeError } = useAccountCompleteViewModel();
 
+
+    const dispatch = useAppDispatch()
   useEffect(() => {
     clearStep();
   }, []);
 
-const handleContinue = () => {
-  clearStep();
-  navigation.dispatch(
-    CommonActions.reset({
-      index: 0,
-      routes: [{ name: 'Home' }], // change this to your main tab name
-    })
-  );
-};
+ const handleContinue = () => {
+    // call mutate and provide success/error callbacks
+    completeSetup(undefined, {
+      onSuccess: () => {
+        clearStep();
+
+        dispatch(updateAccountSetupStep(3));
+
+     
+      },
+      onError: (err: any) => {
+        const message = err?.response?.data?.message || err?.message || "Failed to complete setup";
+        Alert.alert("Error", message);
+      },
+    });
+  };
+
 
 
 
@@ -60,12 +73,14 @@ const handleContinue = () => {
           </View>
 
           <View style={styles.buttonGroup}>
-            <SocialIconButton
-              text="Start Exploring"
-              useGradient
-              onPress={handleContinue}
-            />
-          </View>
+        <SocialIconButton
+        text={isCompleting ? undefined : "Start Exploring"}
+        useGradient
+        onPress={handleContinue}
+        disabled={isCompleting}
+      />
+      {isCompleting && <ActivityIndicator style={{ marginTop: 12 }} />}
+    </View>
 
           <Text style={styles.terms}>Need help?</Text>
         </View>

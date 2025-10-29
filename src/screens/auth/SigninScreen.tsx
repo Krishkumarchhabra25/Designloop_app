@@ -1,4 +1,3 @@
-// src/screens/auth/SignInScreen.tsx
 import React from 'react';
 import { StyleSheet, Text, View, StatusBar, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,30 +6,65 @@ import SocialIconButton from '../../Components/common/SocialButtonIcon/SocialBut
 import AppleIcon from '../../Components/common/SvgContainer/AppleIcon';
 import GoogleIcon from '../../Components/common/SvgContainer/GoogleIcon';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { AuthStackParamList } from '../../types/navigation'; // update path to your navigation types
+import type { AuthStackParamList } from '../../types/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { signInWithGoogle } from './viewModel/SigninViewModel';
+import useAccountProgress from '../../hooks/useAccountProgress';
 
 type NavProp = NativeStackNavigationProp<AuthStackParamList, 'SignIn'>;
 
 export default function SignInScreen() {
   const { setUser } = useAuth();
+  const { updateStep } = useAccountProgress();
   const navigation = useNavigation<NavProp>();
+  const [loading, setLoading] = React.useState(false);
 
   const handleGoogleLogin = async () => {
-    const res = await signInWithGoogle();
-    if (res.user) {
-      setUser(res.user);
-      console.log('Signed in user =>', res.user);
-      navigation.navigate('PersonalInfo');
-      return;
-    }
+    try {
+      setLoading(true);
 
-    console.log('Google Sign-In failed:', res.error);
-    Alert.alert('Login Failed', res.error || 'Unable to sign in with Google.');
+      const res = await signInWithGoogle();
+
+      if (!res.user) {
+        console.warn("❌ Google Sign-In failed:", res.error);
+        Alert.alert("Login failed", res.error || "Unknown error");
+        setLoading(false);
+        return;
+      }
+
+      console.log("✅ Signed in user:", res.user);
+
+      // Save step to AsyncStorage
+      const step = res.user.accountSetupStep ?? 0;
+      await updateStep(step);
+
+      // Set user with backend data (includes accountSetupStep)
+      setUser(res.user);
+
+      console.log("✅ Sign-in complete, step:", step);
+
+      // Navigate based on step
+      if (step === 0) {
+        console.log("🎯 Navigating to PersonalInfo");
+        navigation.replace('PersonalInfo');
+      } else if (step === 1) {
+        console.log("🎯 Navigating to DesignNiche");
+        navigation.replace('DesignNiche');
+      } else if (step === 2) {
+        console.log("🎯 Navigating to AccountComplete");
+        navigation.replace('AccountComplete');
+      }
+      // If step === 3, AppNavigation will handle switching to BottomTabNavigator
+
+      setLoading(false);
+
+    } catch (error) {
+      console.error("❌ Error during Google login:", error);
+      Alert.alert("Login failed", error instanceof Error ? error.message : "Unknown error");
+      setLoading(false);
+    }
   };
 
   const handleAppleLogin = () => {
@@ -56,9 +90,21 @@ export default function SignInScreen() {
           </View>
           <Text style={styles.prompt}>Sign in to Get Started</Text>
           <View style={styles.buttonGroup}>
-            <SocialIconButton icon={<GoogleIcon />} text="Continue with Google" useGradient onPress={handleGoogleLogin} />
-            <SocialIconButton icon={<AppleIcon />} text="Continue with Apple" onPress={handleAppleLogin} />
+            <SocialIconButton 
+              icon={<GoogleIcon />} 
+              text={loading ? "Signing in..." : "Continue with Google"} 
+              useGradient 
+              onPress={handleGoogleLogin}
+              disabled={loading}
+            />
+            <SocialIconButton 
+              icon={<AppleIcon />} 
+              text="Continue with Apple" 
+              onPress={handleAppleLogin}
+              disabled={loading}
+            />
           </View>
+
           <Text style={styles.terms}>
             By tapping Continue, you agree to our{' '}
             <Text style={styles.link}>Terms</Text> and{' '}
@@ -78,12 +124,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, color: '#000', fontWeight: '700' },
   subtitle: { fontSize: 16, color: '#000', marginTop: 5 },
   prompt: { color: '#000', fontSize: 16, marginBottom: 20 },
-  buttonGroup: {
-  width: '85%',
-  marginTop: 10,
-  gap: 15,
-},
-
+  buttonGroup: { width: '85%', marginTop: 10, gap: 15 },
   terms: { color: '#000', fontSize: 12, textAlign: 'center', marginTop: 30, width: '80%' },
   link: { color: '#3A63F3', fontWeight: '500' },
 });

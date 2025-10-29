@@ -3,6 +3,7 @@ export type AuthStackParamList = {
   PersonalInfo: undefined;
   DesignNiche: undefined;
   AccountComplete: undefined;
+  Home: undefined;
 };
 
 export type BottomTabParamList = {
