@@ -9,17 +9,36 @@ export const apiClient = axios.create({
 })
 
 apiClient.interceptors.request.use(
-    async (config) => {
-        try {
-            const token = await  AsyncStorage.getItem('token');
-            if(token && config.headers){
-                config.headers.Authorization = `Bearer ${token}`
-            }
+  async (config) => {
+    try {
+      const token = await AsyncStorage.getItem('token');
+      console.log('🔐 Token before request:', token);
+      
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (error) {
+      console.error('❌ Error reading token from AsyncStorage:', error);
+    }
+    
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
-        } catch (error:any) {
-             console.log("Error retrieving token from storage" , error.message)
-        }
-        return config;
-    },
-    (error) => Promise.reject(error)
-)
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      console.warn('⚠️ 401 Unauthorized - Token may be invalid or expired');
+      
+      // Optional: Clear token and redirect to login
+      // await AsyncStorage.removeItem('token');
+      // NavigationService.navigate('SignIn'); // If you have a navigation service
+    }
+    
+    return Promise.reject(error);
+  }
+);

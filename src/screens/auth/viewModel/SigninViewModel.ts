@@ -3,6 +3,7 @@ import auth from "@react-native-firebase/auth";
 import { IUser } from "../model/UserModel";
 import { ensureGoogleConfigured } from "../auth_setup/googleSignin";
 import { Login } from "../../../services/api/authApi";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export async function signInWithGoogle(): Promise<{ user?: IUser; isNewUser?: boolean; error?: string }> {
   try {
@@ -21,6 +22,10 @@ export async function signInWithGoogle(): Promise<{ user?: IUser; isNewUser?: bo
     if (!firebaseIdToken) return { error: "Failed to get Firebase ID token" };
 
     const backendRes = await Login(firebaseIdToken, "google");
+       if (backendRes?.token) {
+      await AsyncStorage.setItem("token", backendRes.token);
+      console.log("🔑 Saved backend token to AsyncStorage");
+    }
 
     return { user: backendRes.user, isNewUser: backendRes.isNewUser };
   } catch (err: any) {

@@ -12,35 +12,51 @@ import styles from '../../Components/styles/AccountSetupStyles/CompleteNicheStyl
 import { useAuth } from '../../context/AuthContext';
 import { useAccountCompleteViewModel } from './viewmodels/AccountCompleteViewModel';
 import { useAppDispatch } from '../../hooks/hooks';
-import { updateAccountSetupStep } from '../../store/userSlice';
+import {  updateAccountSetupStep } from '../../store/userSlice';
 
 const AccountCompleteScreen = () => {
-  const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
   const { clearStep } = useAccountProgress();
     const { completeSetup, isCompleting, completeError } = useAccountCompleteViewModel();
-
+const { user, setUser } = useAuth()
 
     const dispatch = useAppDispatch()
   useEffect(() => {
     clearStep();
   }, []);
 
- const handleContinue = () => {
-    // call mutate and provide success/error callbacks
-    completeSetup(undefined, {
-      onSuccess: () => {
-        clearStep();
+
+const handleContinue = async () => {
+  try {
+    await completeSetup(undefined, {
+      onSuccess: async () => {
+        await clearStep();
 
         dispatch(updateAccountSetupStep(3));
 
-     
+        if (user) {
+            await setUser({
+              ...user,
+              accountSetupStep: 3,
+              isAccountSetupComplete: true,
+            });
+          }
+
+
+        console.log("🎉 Account setup complete — user updated to step 3");
       },
       onError: (err: any) => {
-        const message = err?.response?.data?.message || err?.message || "Failed to complete setup";
+        const message =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to complete setup";
         Alert.alert("Error", message);
       },
     });
-  };
+  } catch (error) {
+    console.error("⚠️ Error completing setup:", error);
+  }
+};
+
 
 
 

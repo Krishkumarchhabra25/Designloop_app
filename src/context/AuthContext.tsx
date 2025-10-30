@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import auth from "@react-native-firebase/auth";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ASYNC_KYES } from '../storage/asyncKeys';
-import { userApi } from "../services/api/userApi"; // <-- ensure correct path
+import { userApi } from "../services/api/userApi";
 import { IUser } from "../screens/auth/model/UserModel";
 
 type AuthContextType = {
@@ -19,7 +19,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUserState] = useState<IUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // persist or clear ACCOUNT_PROGRESS when user changes
   const handleSetUser = async (u: IUser | null) => {
     console.log("👤 setUser:", u ? `${u.name} (step: ${u.accountSetupStep})` : "null");
 
@@ -34,13 +33,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // persist step if backend provided it
     try {
       if (typeof u.accountSetupStep === "number") {
         await AsyncStorage.setItem(ASYNC_KYES.ACCOUNT_PROGRESS, String(u.accountSetupStep));
         console.log("💾 Saved account step to AsyncStorage:", u.accountSetupStep);
       } else {
-        // if no step, remove stored value to avoid stale routing
         await AsyncStorage.removeItem(ASYNC_KYES.ACCOUNT_PROGRESS);
       }
     } catch (err) {
@@ -54,6 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       console.log("🚪 Logging out...");
       await AsyncStorage.removeItem(ASYNC_KYES.ACCOUNT_PROGRESS);
+      await AsyncStorage.removeItem('token'); // ✅ Clear token on logout
       await auth().signOut();
       await handleSetUser(null);
       console.log("✅ Logout complete");
@@ -71,7 +69,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!firebaseUser) {
         console.log("🚫 No Firebase user - clearing state");
         await AsyncStorage.removeItem(ASYNC_KYES.ACCOUNT_PROGRESS);
+        await AsyncStorage.removeItem('token');
         setUserState(null);
+        setLoading(false);
+        return;
+      }
+
+      // ✅ Check if token exists before making API calls
+      const token = await AsyncStorage.getItem('token');
+      console.log("🔑 Token raw value from AsyncStorage:", token); // 👈 Full token log
+
+      if (!token) {
+        console.warn("⚠️ No token found yet - waiting before checking backend...");
+        setTimeout(async () => {
+          const retryToken = await AsyncStorage.getItem('token');
+          console.log("🔁 Retried token raw value:", retryToken); // 👈 Full retry token log
+          if (retryToken) {
+            console.log("✅ Token found after delay - fetching setup status...");
+            try {
+              const resp = await userApi.checkSetupStatus();
+              console.log("📡 checkSetupStatus response (retry):", resp);
+            } catch (err) {
+              console.error("⚠️ Failed to fetch backend user:", err);
+            }
+          } else {
+            console.warn("🚫 Still no token after retry");
+          }
+        }, 1000);
         setLoading(false);
         return;
       }
@@ -96,13 +120,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserState(minimalUser);
       setLoading(false);
 
-      // Try fetching backend user / setup status to populate full user object
+      // Try fetching backend user / setup status
       try {
         console.log("🔁 Fetching backend user/setup status...");
-        const resp = await userApi.checkSetupStatus(); // returns SetupStatusResponse
+        const resp = await userApi.checkSetupStatus();
+        console.log("📡 checkSetupStatus response:", resp);
         if (resp?.success && resp.data) {
           const backendUser = resp.data.user;
-          // build the full IUser object expected by your app
           const fullUser: IUser = {
             ...minimalUser,
             uid: backendUser.id ?? undefined,
@@ -111,10 +135,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             profilePhoto: backendUser.profilePhoto ?? minimalUser.profilePhoto,
             accountSetupStep: resp.data.accountSetupStep,
             isAccountSetupComplete: resp.data.isAccountSetupComplete,
-            // add other fields mapped from your backend user as needed
           };
 
-          // persist step and set user
           await AsyncStorage.setItem(ASYNC_KYES.ACCOUNT_PROGRESS, String(resp.data.accountSetupStep));
           setUserState(fullUser);
           console.log("✅ Backend user loaded, step:", resp.data.accountSetupStep);
@@ -123,12 +145,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       } catch (err) {
         console.error("⚠️ Failed to fetch backend user:", err);
-        // keep minimal user — navigation will fallback to AsyncStorage if available
       }
     });
 
     return () => unsubscribe();
-    // Note: intentionally no `user` dependency so this runs only once on mount/unmount
   }, []);
 
   return (
