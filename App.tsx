@@ -10,20 +10,27 @@ import { Provider as ReduxProvider } from "react-redux";
 import {  QueryClientProvider } from "@tanstack/react-query";
 import { store } from './src/store';
 import { queryClient } from './src/queryClient';
+import { GOOGLE_WEB_CLIENT_ID } from '@env'; 
 
 export default function App() {
  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    // Configure Google Sign-In once
-    GoogleSignin.configure({
-      webClientId: '720690295655-65t7rbhtr8o0b0ud7ha0t3imalu6n7mv.apps.googleusercontent.com',
-      offlineAccess: true,
-    });
+    const webClientId = GOOGLE_WEB_CLIENT_ID;
+    console.log('GOOGLE_CLIENT_ID', webClientId);
+    if (!webClientId) {
+      console.warn('Missing GOOGLE_CLIENT_ID. Add it to .env or react-native config.');
+    } else {
+      GoogleSignin.configure({
+        webClientId,
+        offlineAccess: true,
+      });
+    }
 
-    const timer = setTimeout(() => setShowSplash(false), 2000); // 2s splash
+    const timer = setTimeout(() => setShowSplash(false), 2000);
     return () => clearTimeout(timer);
   }, []);
+
   return (
 <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
