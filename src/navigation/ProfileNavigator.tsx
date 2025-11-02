@@ -18,26 +18,7 @@ import EditProjects from '../screens/Profile/tabs/AboutScreen/EditProject';
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 
 const ProfileNavigator = () => {
-  const commonOptions = (navigation: any) => ({
-    headerTitleAlign: 'center',
-    headerStyle: { backgroundColor: '#fff' },
-    headerTintColor: '#000',
-    headerLeft: () => (
-      <TouchableOpacity onPress={() => navigation.goBack()} style={{ paddingLeft: 12 }}>
-        <Ionicons name="arrow-back" size={24} color="#000" />
-      </TouchableOpacity>
-    ),
-    headerRight: () => (
-      <TouchableOpacity
-        onPress={() => {
-          console.log('Saved');
-        }}
-        style={{ paddingRight: 12 }}
-      >
-        <Ionicons name="checkmark" size={24} color="green" />
-      </TouchableOpacity>
-    ),
-  });
+ 
 
   return (
     <Stack.Navigator>

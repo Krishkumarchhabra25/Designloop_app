@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
+    ActivityIndicator,
+    Alert,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -8,7 +10,6 @@ import {
     TextInput,
     TouchableOpacity,
     View,
-    
 } from 'react-native';
 
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -21,20 +22,26 @@ import * as yup from 'yup';
 import FormInput from '../../../../Components/common/Input/FormInput';
 import styles from '../../../../Components/styles/profile/AboutStyles/AddEducationStyles';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { userApi } from '../../../../services/api/userApi';
 
 const schema = yup.object().shape({
   degree: yup.string().required('Degree is required'),
   stream: yup.string().required('Stream is required'),
-  shoolsorcollege: yup.string().required('School/College is required'),
+  schoolOrCollege: yup.string().required('School/College is required'),
   startedIn: yup.string().required('Start date is required'),
-  studiedTill: yup.string().required('End date is required'),
+  studiedTill: yup.string().when('currentlyStudying', {
+    is: false,
+    then: (schema) => schema.required('End date is required'),
+    otherwise: (schema) => schema.notRequired(),
+  }),
   summary: yup.string().required('Summary is required').max(100, 'Max 100 characters allowed'),
 });
 
 const AddEducation = ({ navigation }: any) => {
-  const [currentlyWorking, setCurrentlyWorking] = useState(false);
+  const [currentlyStudying, setCurrentlyStudying] = useState(false);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     control,
@@ -47,36 +54,81 @@ const AddEducation = ({ navigation }: any) => {
     defaultValues: {
       degree: '',
       stream: '',
-      shoolsorcollege: '',
+      schoolOrCollege: '',
       startedIn: '',
       studiedTill: '',
       summary: '',
     },
+    context: { currentlyStudying },
   });
 
-  const onSubmit = (data: any) => {
-    console.log({ ...data, currentlyWorking });
+  const onSubmit = async (data: any) => {
+    try {
+      setIsSubmitting(true);
+
+      const payload = {
+        degree: data.degree,
+        stream: data.stream,
+        schoolOrCollege: data.schoolOrCollege,
+        startedIn: data.startedIn,
+        studiedTill: currentlyStudying ? undefined : data.studiedTill,
+        currentlyStudying: currentlyStudying,
+        summary: data.summary,
+      };
+
+      const response = await userApi.addEducation(payload);
+
+      if (response.success) {
+        Alert.alert('Success', 'Education added successfully', [
+          {
+            text: 'OK',
+            onPress: () => navigation.goBack(),
+          },
+        ]);
+      }
+    } catch (error: any) {
+      console.error('Error adding education:', error);
+      Alert.alert(
+        'Error',
+        error?.response?.data?.message || 'Failed to add education. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCurrentlyStudyingChange = (value: boolean) => {
+    setCurrentlyStudying(value);
+    if (value) {
+      setValue('studiedTill', '');
+    }
   };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       {/* Header */}
-      <View style={{
-        height: 56,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 12,
-        paddingTop: Platform.OS === 'android' ? 8 : 0,
-        borderBottomWidth: 1,
-        borderBottomColor: '#ddd',
-      }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+      <View
+        style={{
+          height: 56,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 12,
+          paddingTop: Platform.OS === 'android' ? 8 : 0,
+          borderBottomWidth: 1,
+          borderBottomColor: '#ddd',
+        }}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()} disabled={isSubmitting}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Add Education</Text>
-        <TouchableOpacity onPress={handleSubmit(onSubmit)}>
-          <Ionicons name="checkmark" size={24} color="green" />
+        <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSubmitting}>
+          {isSubmitting ? (
+            <ActivityIndicator size="small" color="#4f46e5" />
+          ) : (
+            <Ionicons name="checkmark" size={24} color="green" />
+          )}
         </TouchableOpacity>
       </View>
 
@@ -85,7 +137,6 @@ const AddEducation = ({ navigation }: any) => {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-
           {/* Degree */}
           <Controller
             control={control}
@@ -97,7 +148,7 @@ const AddEducation = ({ navigation }: any) => {
                 onChangeText={field.onChange}
                 error={errors.degree?.message}
                 onClear={() => resetField('degree')}
-                placeholder="UI/UX Designer"
+                placeholder="Bachelor of Technology"
               />
             )}
           />
@@ -113,7 +164,7 @@ const AddEducation = ({ navigation }: any) => {
                 onChangeText={field.onChange}
                 error={errors.stream?.message}
                 onClear={() => resetField('stream')}
-                placeholder="Byecom Innovation"
+                placeholder="Computer Science"
               />
             )}
           />
@@ -121,14 +172,14 @@ const AddEducation = ({ navigation }: any) => {
           {/* School/College */}
           <Controller
             control={control}
-            name="shoolsorcollege"
+            name="schoolOrCollege"
             render={({ field }) => (
               <FormInput
                 label="School/University/College"
                 value={field.value}
                 onChangeText={field.onChange}
-                error={errors.shoolsorcollege?.message}
-                onClear={() => resetField('shoolsorcollege')}
+                error={errors.schoolOrCollege?.message}
+                onClear={() => resetField('schoolOrCollege')}
                 placeholder="GIRT University, Gunpur"
               />
             )}
@@ -177,8 +228,8 @@ const AddEducation = ({ navigation }: any) => {
           {/* Checkbox */}
           <View style={[styles.checkboxContainer, styles.fieldContainer]}>
             <CheckBox
-              value={currentlyWorking}
-              onValueChange={setCurrentlyWorking}
+              value={currentlyStudying}
+              onValueChange={handleCurrentlyStudyingChange}
               style={{ marginRight: 8, width: 22, height: 22 }}
               tintColors={{ true: '#4f46e5', false: '#888' }}
             />
@@ -186,44 +237,48 @@ const AddEducation = ({ navigation }: any) => {
           </View>
 
           {/* Studied Till */}
-          <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Studied Till</Text>
-            <Controller
-              control={control}
-              name="studiedTill"
-              render={({ field }) => (
-                <>
-                  <TouchableOpacity
-                    style={styles.dateInput}
-                    onPress={() => setShowEndDatePicker(true)}
-                  >
-                    <Text style={{ color: field.value ? '#000' : '#999' }}>
-                      {field.value || 'Select end date'}
-                    </Text>
-                    <Calendar size={18} color="#888" />
-                  </TouchableOpacity>
+          {!currentlyStudying && (
+            <View style={styles.fieldContainer}>
+              <Text style={styles.label}>Studied Till</Text>
+              <Controller
+                control={control}
+                name="studiedTill"
+                render={({ field }) => (
+                  <>
+                    <TouchableOpacity
+                      style={styles.dateInput}
+                      onPress={() => setShowEndDatePicker(true)}
+                    >
+                      <Text style={{ color: field.value ? '#000' : '#999' }}>
+                        {field.value || 'Select end date'}
+                      </Text>
+                      <Calendar size={18} color="#888" />
+                    </TouchableOpacity>
 
-                  {showEndDatePicker && (
-                    <DateTimePicker
-                      value={field.value ? new Date(field.value) : new Date()}
-                      mode="date"
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      maximumDate={new Date()}
-                      onChange={(event, selectedDate) => {
-                        setShowEndDatePicker(false);
-                        if (selectedDate) {
-                          const formatted = selectedDate.toISOString().split('T')[0];
-                          field.onChange(formatted);
-                        }
-                      }}
-                    />
-                  )}
+                    {showEndDatePicker && (
+                      <DateTimePicker
+                        value={field.value ? new Date(field.value) : new Date()}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        maximumDate={new Date()}
+                        onChange={(event, selectedDate) => {
+                          setShowEndDatePicker(false);
+                          if (selectedDate) {
+                            const formatted = selectedDate.toISOString().split('T')[0];
+                            field.onChange(formatted);
+                          }
+                        }}
+                      />
+                    )}
 
-                  {errors.studiedTill && <Text style={styles.error}>{errors.studiedTill.message}</Text>}
-                </>
-              )}
-            />
-          </View>
+                    {errors.studiedTill && (
+                      <Text style={styles.error}>{errors.studiedTill.message}</Text>
+                    )}
+                  </>
+                )}
+              />
+            </View>
+          )}
 
           {/* Summary */}
           <View style={styles.fieldContainer}>
@@ -239,7 +294,7 @@ const AddEducation = ({ navigation }: any) => {
                     maxLength={100}
                     value={field.value}
                     onChangeText={field.onChange}
-                    placeholder="i am sarthak ranjan hota with 3+ year of experience in design field."
+                    placeholder="Brief description of your education..."
                   />
                   <Text style={styles.charCount}>{field.value.length}/100</Text>
                   {errors.summary && <Text style={styles.error}>{errors.summary.message}</Text>}
@@ -249,10 +304,17 @@ const AddEducation = ({ navigation }: any) => {
           </View>
 
           {/* Save Button */}
-          <TouchableOpacity style={styles.saveButton} onPress={handleSubmit(onSubmit)}>
-            <Text style={styles.saveText}>Save</Text>
+          <TouchableOpacity
+            style={[styles.saveButton, isSubmitting && { opacity: 0.6 }]}
+            onPress={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text style={styles.saveText}>Save</Text>
+            )}
           </TouchableOpacity>
-
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

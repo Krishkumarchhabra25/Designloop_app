@@ -2,6 +2,7 @@
 
 import { IUser, UserModel } from "../screens/auth/model/UserModel";
 
+
 export function mapBackendUserToIUser(bu: UserModel): IUser {
   return {
     uid: bu._id,
@@ -20,6 +21,7 @@ export function mapBackendUserToIUser(bu: UserModel): IUser {
     portfolioLinks: bu.portfolioLinks ?? {},
     designNicheTags: bu.designNicheTags ?? [],
     experience: bu.experience ?? [],
+    education: bu.education ?? [],
     projects: bu.projects ?? [],
     totalProfileViews: bu.totalProfileViews ?? 0,
     followerCount: bu.followerCount ?? 0,

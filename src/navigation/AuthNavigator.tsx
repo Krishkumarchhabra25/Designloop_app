@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import SignInScreen from '../screens/auth/SigninScreen';
 import PersonalScreen from '../screens/setup/PersonalScreen';
 import DesignNicheScreen from '../screens/setup/DesignNicheScreen';

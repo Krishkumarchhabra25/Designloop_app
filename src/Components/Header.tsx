@@ -6,24 +6,38 @@ import { styles } from './styles/profile/profile';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from '../types/navigation';
+import { IUser } from '../screens/auth/model/UserModel';
 
 // Type navigation prop for Header
 type HeaderNavigationProp = NativeStackNavigationProp<ProfileStackParamList>;
 
-const Header: React.FC = () => {
+type Props = {
+  user?: IUser | null;
+};
+
+const Header: React.FC<Props> = ({ user }) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<HeaderNavigationProp>();
 
+  const displayName = user?.name ?? 'Unnamed';
+  const username = user?.username ?? 'username';
+  const bioTagline = user?.bioTagline ?? '';
+  const profilePhoto = user?.profilePhoto ?? undefined;
+  const location = user?.location ?? 'Unknown';
+  const joinedDate =
+    user?.createdAt instanceof Date
+      ? user.createdAt.toLocaleDateString()
+      : user?.createdAt
+      ? new Date(user.createdAt).toLocaleDateString()
+      : undefined;
+
   return (
     <View style={[styles.headerWrapper, { paddingTop: insets.top }]}>
-      {/* ===== Top Bar (Absolute) ===== */}
       <View style={styles.topBar}>
-        {/* Left: Username */}
         <Text style={styles.topBarUsername} numberOfLines={1}>
-          @Sarthak Ranjan
+          @{username}
         </Text>
 
-        {/* Right: Icons */}
         <View style={styles.iconGroup}>
           <TouchableOpacity style={styles.iconBtn}>
             <Ionicons name="share-social-outline" size={24} color="#000" />
@@ -37,22 +51,20 @@ const Header: React.FC = () => {
         </View>
       </View>
 
-      {/* Profile Info Section */}
       <View style={styles.profileRowWrapper}>
         <View style={styles.profileRow}>
-          <Image
-            source={require('../assets/Images/defaultprofile.png')}
-            style={styles.avatar}
-          />
+          {profilePhoto ? (
+            <Image source={{ uri: profilePhoto }} style={styles.avatar} />
+          ) : (
+            <Image source={require('../assets/Images/defaultprofile.png')} style={styles.avatar} />
+          )}
+
           <View style={{ marginLeft: 10 }}>
-            <Text style={styles.name}>Sarthak Ranjan Hota</Text>
-            <Text style={styles.subtitle}>
-              UI/UX Designer | CEO Of Design Spark Studio
-            </Text>
+            <Text style={styles.name}>{displayName}</Text>
+            {bioTagline ? <Text style={styles.subtitle}>{bioTagline}</Text> : null}
           </View>
         </View>
 
-        {/* Edit icon */}
         <TouchableOpacity
           style={styles.editBtn}
           onPress={() => navigation.navigate('EditProfile')}
@@ -61,15 +73,14 @@ const Header: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Location & Joined */}
       <View style={styles.placeContainer}>
         <View style={styles.placeItem}>
           <Ionicons name="location-outline" size={18} color="#777" />
-          <Text style={styles.placeText}>Karangamal, Nuapada</Text>
+          <Text style={styles.placeText}>{location}</Text>
         </View>
         <View style={styles.placeItem}>
           <Ionicons name="calendar-outline" size={18} color="#777" />
-          <Text style={styles.placeText}>Joined Jun 2023</Text>
+          <Text style={styles.placeText}>{joinedDate ? `Joined ${joinedDate}` : 'Joined —'}</Text>
         </View>
       </View>
     </View>

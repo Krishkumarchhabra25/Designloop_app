@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
 
   tagsWrapper: {
     flexDirection: 'row',
-    padding:10,
+    padding: 10,
     flexWrap: 'wrap',
     columnGap: 7,
     rowGap: 10,
@@ -67,7 +67,7 @@ export const styles = StyleSheet.create({
 
   tagText: {
     fontSize: 13,
-    padding:2,
+    padding: 2,
     color: '#333',
   },
 
@@ -75,29 +75,32 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     marginLeft: 16,
     marginTop: 16,
+    paddingBottom: 8, // Add some padding at the bottom
   },
 
   timelineMarker: {
     alignItems: 'center',
     marginRight: 12,
+    // Remove flex: 1 to prevent infinite expansion
   },
 
-timelineDot: {
-  width: 6,
-  height: 6,
-  borderRadius: 3,
-  backgroundColor: '#4f46e5',
-},
+  timelineDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#4f46e5',
+  },
 
-timelineLine: {
-  width: 1,
-  flex: 1,
-  backgroundColor: '#4f46e5',
-  marginTop: 3, 
-},
+  timelineLine: {
+    width: 1,
+    height: 40, // Fixed height instead of flex: 1
+    backgroundColor: '#4f46e5',
+    marginTop: 3,
+  },
 
   timelineContent: {
     flex: 1,
+    paddingBottom: 4, // Add some bottom padding
   },
 
   timelineTitle: {
@@ -108,16 +111,19 @@ timelineLine: {
   timelineSubtitle: {
     fontSize: 13,
     color: '#444',
+    marginTop: 2,
   },
 
   timelineDuration: {
     fontSize: 12,
     color: '#777',
+    marginTop: 2,
   },
 
   timelineNote: {
     fontSize: 12,
     color: '#555',
+    marginTop: 4,
   },
 
   badge: {

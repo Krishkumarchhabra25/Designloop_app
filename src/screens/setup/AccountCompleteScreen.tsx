@@ -1,9 +1,6 @@
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { useNavigation, CommonActions } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import React, { useEffect } from 'react';
 import { StatusBar, View, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
-import { BottomTabParamList } from '../../types/navigation';
 import useAccountProgress from '../../hooks/useAccountProgress';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DesignLoop from '../../Components/common/SvgContainer/DesignLoop';
@@ -16,13 +13,13 @@ import {  updateAccountSetupStep } from '../../store/userSlice';
 
 const AccountCompleteScreen = () => {
   const { clearStep } = useAccountProgress();
-    const { completeSetup, isCompleting, completeError } = useAccountCompleteViewModel();
+    const { completeSetup, isCompleting } = useAccountCompleteViewModel();
 const { user, setUser } = useAuth()
 
     const dispatch = useAppDispatch()
   useEffect(() => {
     clearStep();
-  }, []);
+  }, [clearStep]);
 
 
 const handleContinue = async () => {

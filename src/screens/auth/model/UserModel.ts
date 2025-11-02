@@ -19,6 +19,7 @@ export interface UserModel {
   portfolioLinks?: Record<string, string | null>;
   designNicheTags?: string[];
   experience?: any[];
+   education?: any[];
   projects?: any[];
   totalProfileViews?: number;
   followerCount?: number;
@@ -56,6 +57,7 @@ export interface IUser {
   portfolioLinks?: Record<string, string | null>;
   designNicheTags?: string[];
   experience?: any[];
+  education?: any[];
   projects?: any[];
   totalProfileViews?: number;
   followerCount?: number;
